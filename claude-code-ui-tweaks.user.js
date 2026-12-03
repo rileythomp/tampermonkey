@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Claude Code project – UI tweaks
 // @namespace    riley.claude.tweaks
-// @version      0.48
+// @version      0.49
 // @description  Personal UI changes for the Claude Code project page
 // @match        https://claude.ai/code/*
 // @run-at       document-start
@@ -558,10 +558,12 @@
     `${HUMAN} + ${EMPTY} + ${ASSISTANT}`,
   ];
   // The column that holds the message content (1 or 2 levels down).
-  const nameSel = (row) =>
-    `${row} ${MSG} > .flex-col::before, ${row} ${MSG} > div > .flex-col::before`;
+  // Only the outer column: the page can put a .flex-col in a .flex-col,
+  // and then the name showed two times.
+  const COL = ['.flex-col', 'div:not(.flex-col) > .flex-col'];
+  const nameSel = (row) => COL.map((c) => `${row} ${MSG} > ${c}::before`).join(', ');
   // The column itself (the name is its ::before).
-  const colSel = (row) => `${row} ${MSG} > .flex-col, ${row} ${MSG} > div > .flex-col`;
+  const colSel = (row) => COL.map((c) => `${row} ${MSG} > ${c}`).join(', ');
   // The time of a message. The page shows it below the first block of the
   // message, and only on hover. Not all messages have one.
   const TIME = '[data-floating-time]';
